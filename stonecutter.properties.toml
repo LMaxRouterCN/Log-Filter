@@ -4,7 +4,7 @@
 id = "logfilter"
 name = "Log Filter"
 group = "com.lmaxrouter.logfilter"
-version = "1.2.0"
+version = "1.2.1"
 channel_tag = ""
 description = """
 A lightweight log filtering mod that intercepts and drops log lines by configurable rules (regex / exact match / logger name / log level / whitelist) before they reach the console and log files. Features an async output pipeline (Log4j2 AsyncAppender) and config hot-reload.
@@ -47,7 +47,7 @@ dev_jvm_args = [
 "1.21.1" = 34
 "1.21.11" = 75
 
-# [2026-12-25 依赖下探] 各 MC 版本线的编译目标下调 (max: "能低就低,不用一直低到编译不过"): fabric-api 取各线首个构建 / fabric-loader 取 0.14 线末尾 / forge 取倒数第三条小版本线起点 / neoforge 取线上较早的正式版。取值依据与编译实证见 GOAL-PLAN 版本表
+# [2026-12-25 依赖下探] 各 MC 版本线的编译目标下调 (max: "能低就低,不用一直低到编译不过"): fabric-api 取各线首个构建 / fabric-loader 取 0.14 线末尾 / forge 取倒数第三条小版本线起点 / neoforge 取带 moddev 构件的较早正式版 (1.20.4 线下限 20.4.239: 238 起才有 neoforge-moddev-bundle 变体, 239 起 slf4j-api 版本冲突才被上游修掉, CI 51670378386 / 51674390609 两连败实证)。取值依据与编译实证见 GOAL-PLAN 版本锚点表与文末 v7 节
 [fabric]
 deps.fabric-loader = "0.14.25"
 deps.nightconfig = "3.6.7"

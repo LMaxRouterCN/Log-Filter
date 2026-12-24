@@ -47,53 +47,54 @@ dev_jvm_args = [
 "1.21.1" = 34
 "1.21.11" = 75
 
+# [2026-12-25 依赖下探] 各 MC 版本线的编译目标下调 (max: "能低就低,不用一直低到编译不过"): fabric-api 取各线首个构建 / fabric-loader 取 0.14 线末尾 / forge 取倒数第三条小版本线起点 / neoforge 取线上较早的正式版。取值依据与编译实证见 GOAL-PLAN 版本表
 [fabric]
-deps.fabric-loader = "0.19.2"
+deps.fabric-loader = "0.14.25"
 deps.nightconfig = "3.6.7"
 # [LogFilter v6] fabric 1.18.2 / 1.19.2 新节点 (fabric-api 版本锚点见 GOAL-PLAN 版本表)
 [fabric."1.18.2"]
 deps.minecraft = "1.18.2"
-deps.fabric-api = "0.77.0+1.18.2"
+deps.fabric-api = "0.46.4+1.18.2"
 [fabric."1.19.2"]
 deps.minecraft = "1.19.2"
-deps.fabric-api = "0.77.0+1.19.2"
+deps.fabric-api = "0.58.6+1.19.2"
 
 [fabric."1.20.1"]
 deps.minecraft = "1.20.1"
-deps.fabric-api = "0.92.12+1.20.1"
+deps.fabric-api = "0.83.0+1.20.1"
 
 [fabric."1.21.1"]
 deps.minecraft = "1.21.1"
-deps.fabric-api = "0.116.7+1.21.1"
+deps.fabric-api = "0.101.2+1.21.1"
 
 [fabric."1.21.11"]
 deps.minecraft = "1.21.11"
-deps.fabric-api = "0.141.6+1.21.11"
+deps.fabric-api = "0.135.1+1.21.11"
 
 # [LogFilter v6] forge 全局段 + 三版本段 (版本锚点: minecraftforge.net 官方 maven 实查 2026-11-04)
 [forge]
 deps.nightconfig = "3.6.7"
 [forge."1.18.2"]
 deps.minecraft = "1.18.2"
-deps.forge = "40.3.12"
+deps.forge = "40.1.0"
 [forge."1.19.2"]
 deps.minecraft = "1.19.2"
-deps.forge = "43.5.2"
+deps.forge = "43.3.0"
 [forge."1.20.1"]
 deps.minecraft = "1.20.1"
-deps.forge = "47.4.28"
+deps.forge = "47.2.0"
 
 [neoforge]
 deps.nightconfig = "3.6.7"
 # [LogFilter v6] 1.20.4 (20.4.253) 新节点; 1.20.1 (47.1.82) 已砍: CI 41690712571 实证 moddev 只认 net/neoforged/neoforge 坐标, 过渡版不可用
 [neoforge."1.20.4"]
 deps.minecraft = "1.20.4"
-deps.neoforge = "20.4.253"
+deps.neoforge = "20.4.167"
 
 [neoforge."1.21.1"]
 deps.minecraft = "1.21.1"
-deps.neoforge = "21.1.213"
+deps.neoforge = "21.1.77"
 
 [neoforge."1.21.11"]
 deps.minecraft = "1.21.11"
-deps.neoforge = "21.11.48"
+deps.neoforge = "21.11.42"

@@ -184,5 +184,5 @@
 - 实证链: fabric 5 节点本地构建通过 -> 137caa9 CI 51670378386 败 (1.20.4 = 20.4.167 缺 moddev bundle) -> d0a140f CI 51674390609 败 (20.4.238 slf4j 冲突) -> 27bff57 CI 51675393735 全绿 (4m26s, buildAndCollect 11 节点)
 - 数据源事实 (BMCLAPI 镜像 bmclapi2.bangbang93.com/maven, 带 UA 才给文件, 未缓存回 404): 20.4 线 POM 全有缓存 (167..253 全部依赖 accesstransformers 10.0.1 -> slf4j-api 2.0.9; 238 起 POM 才带 neoform 1.20.4-20240627.114801); .module 只有部分有缓存, 239..253 全查; minecraft-dependencies 1.20.4 的 POM 镜像无缓存
 - 记忆纠正: memory 011 旧记 "tag 必须 v+版本" 作废, 实况以 018 为准 (tag 无 v 前缀, 远端 1.1.0+1.20.1 / 1.1.1+1.20.1 / 1.2.0)
-- 发布: (发完后补)
+- 发布: build CI 51677295254 全绿 (3m20s) -> tag 1.2.1 (e061566) -> release run 51677815919 成功 (2m14s, 13 步全 success); GitHub Release "Log-Filter 1.2.1" (Latest, 22 附件 = 11 正式 jar + 11 sources, body = 手写双语段 + cliff 生成段); Modrinth (AbUDTUku) 11 个 1.2.1 条目 (release 类型, 每条 jar + sources, 公开 API 核验); CurseForge (1783373) release 日志里 publishCurseforge 11 节点任务全执行 (项目页未直接看); 发布件开包: 11 枚正式 jar 全有 pack.mcmeta (pack_format 8/9/15/22/34/75) + version 1.2.1 + 清单范围 = 新值
 - 遗留: javadoc 警告 (AsyncLogPipeline / AsyncPipelineConfig / ConfigIssues / ConfigWatcher / Constants / FilterConfig 等 @param/@return 缺失) 未处理, 待 max

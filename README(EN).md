@@ -15,7 +15,7 @@ The same source tree builds 11 variants, named `logfilter-<version>-<loader>+<mc
 | 1.19.2 | yes | yes | — |
 | 1.18.2 | yes | yes | — |
 
-Pinned toolchain: NeoForge 20.4.253 / 21.1.213 / 21.11.48; Forge 40.3.12 / 43.5.2 / 47.4.28. The transitional NeoForge build for 1.20.1 is absent due to a maven coordinate incompatibility with the build plugin.
+Minimum required versions (lowered as of 1.2.1): Fabric Loader ≥ 0.14.25; Fabric API ≥ 0.46.4+1.18.2 / 0.58.6+1.19.2 / 0.83.0+1.20.1 / 0.101.2+1.21.1 / 0.135.1+1.21.11 for MC 1.18.2 / 1.19.2 / 1.20.1 / 1.21.1 / 1.21.11; Forge ≥ 40.1.0 / 43.3.0 / 47.2.0 for 1.18.2 / 1.19.2 / 1.20.1; NeoForge ≥ 20.4.239 / 21.1.77 / 21.11.42 for 1.20.4 / 1.21.1 / 1.21.11. The transitional NeoForge build for 1.20.1 is absent due to a maven coordinate incompatibility with the build plugin.
 
 ## Features
 

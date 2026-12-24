@@ -2,6 +2,7 @@
 
 > v6 由 v5 演进 (2026-11-04): 矩阵五节点 -> 十二节点, fabric + forge + neoforge 三 loader 并列。
 > v5 除 tag 发版外全闭环, 详见文末收尾记录。本文件为 v6 主文件, v5 全文见 git 历史 (分支 stonecutter)。
+> v7 (2026-12-25): pack.mcmeta 修复上线 + 三 loader 依赖下探 + 发 1.2.1, 见文末 v7 节; 版本锚点表已同步为 1.2.1 取值 (括注 1.2.0 时代旧值)。
 
 ## 任务总结
 把 LogFilter 1.2.0 (stonecutter 五节点, fabric + neoforge) 扩展为全 loader 矩阵:
@@ -27,22 +28,22 @@
 - gh / git: Steam++ 代理 + hosts + 系统证书库 = 健康
 - exec 3600s 上限; [2026-11-04 实证] 本会话 PokerAgent 开「任务结束销毁残留进程」: 后台进程在任务回执时被杀, v5 的分离+轮询方案失效 -> 长构建必须单条 exec 内完成 (单节点构建 ~5-15min < 3600s 可行), 每轮冷启动
 
-## 版本锚点 (maven 实查 2026-11-04)
+## 版本锚点 (2026-11-04 初查; 2026-12-25 依赖下探后同步, 括号内为 1.2.0 时代旧值)
 | 组件 | 版本 | 来源 |
 |---|---|---|
-| fabric-loader | 0.19.2 | 模板值 (release 最新 0.20.1, 保守取模板) |
-| fabric-api 1.18.2 | 0.77.0+1.18.2 | Modrinth, 与模板同代互证 |
-| fabric-api 1.19.2 | 0.77.0+1.19.2 | Modrinth, 模板值互证 |
-| fabric-api 1.20.1 | 0.92.12 | v5 实证 (沿用) |
-| fabric-api 1.21.1 | 0.116.7 | v5 实证 (沿用) |
-| fabric-api 1.21.11 | 0.141.6 | v5 实证 (沿用) |
-| forge 1.18.2 | 40.3.12 | minecraftforge.net 官方 maven 直查 |
-| forge 1.19.2 | 43.5.2 | minecraftforge.net 官方 maven 直查 |
-| forge 1.20.1 | 47.4.28 | minecraftforge.net 官方 maven 直查 |
+| fabric-loader | 0.14.25 | [2026-12-25 下探, 原 0.19.2] 0.14 线末尾; 本地构建 + CI 51675393735 全绿 |
+| fabric-api 1.18.2 | 0.46.4+1.18.2 | [2026-12-25 下探, 原 0.77.0+1.18.2] 本地构建 + CI 全绿; 旧值来源: Modrinth, 与模板同代互证 |
+| fabric-api 1.19.2 | 0.58.6+1.19.2 | [2026-12-25 下探, 原 0.77.0+1.19.2] 本地构建 + CI 全绿; 旧值来源: Modrinth, 模板值互证 |
+| fabric-api 1.20.1 | 0.83.0+1.20.1 | [2026-12-25 下探, 原 0.92.12] 本地构建 + CI 全绿; 旧值 v5 实证 |
+| fabric-api 1.21.1 | 0.101.2+1.21.1 | [2026-12-25 下探, 原 0.116.7] 本地构建 + CI 全绿; 旧值 v5 实证 |
+| fabric-api 1.21.11 | 0.135.1+1.21.11 | [2026-12-25 下探, 原 0.141.6] 本地构建 + CI 全绿; 旧值 v5 实证 |
+| forge 1.18.2 | 40.1.0 | [2026-12-25 下探, 原 40.3.12] CI 51675393735 全绿 (本地不可构建, 只认 CI); 旧值 minecraftforge.net 官方 maven 直查 |
+| forge 1.19.2 | 43.3.0 | [2026-12-25 下探, 原 43.5.2] CI 全绿 (本地不可构建, 只认 CI); 旧值 minecraftforge.net 官方 maven 直查 |
+| forge 1.20.1 | 47.2.0 | [2026-12-25 下探, 原 47.4.28] CI 全绿 (本地不可构建, 只认 CI); 旧值 minecraftforge.net 官方 maven 直查 |
 | neoforge 1.20.1 | 47.1.82 | [已砍, CI 41690712571] moddev 只认 net/neoforged/neoforge 坐标, 过渡版不可用 |
-| neoforge 1.20.4 | 20.4.253 | BMCLAPI (net/neoforged/neoforge) |
-| neoforge 1.21.1 | 21.1.213 | v5 实证 (沿用) |
-| neoforge 1.21.11 | 21.11.48 | BMCLAPI 尾部追加区互证 (沿用) |
+| neoforge 1.20.4 | 20.4.239 | [2026-12-25 下探, 原 20.4.253] 20.4 线可用下限 (见风险表); BMCLAPI 模块元数据 + CI 全绿; 旧值 BMCLAPI |
+| neoforge 1.21.1 | 21.1.77 | [2026-12-25 下探, 原 21.1.213] 带 moddev bundle 的较早正式版, CI 全绿; 旧值 v5 实证 |
+| neoforge 1.21.11 | 21.11.42 | [2026-12-25 下探, 原 21.11.48] 带 moddev bundle 的较早正式版, CI 全绿; 旧值 BMCLAPI 尾部追加区互证 |
 | moddev + legacyforge 插件 | 2.0.147 | 模板与项目 version.ref 同源 |
 | java | 1.18.2/1.19.2/1.20.1 -> 17, 1.21.x -> 21 | Context.kt javaVersion 映射, 无需手术 |
 
@@ -111,7 +112,7 @@
 
 ## 风险表
 - fabric 1.18.2 loom-back-compat 下探: 模板下限 1.19.2, 1.18.2 超范围高危; 失败则考虑 fabric 1.18.2 节点降级或砍
-- fabric-loader 0.19.2 跑 1.18.2: 2026 loader 跑 2022 游戏, 未证; 失败回退 per-version 覆盖旧 loader (0.14.x)
+- [已结 2026-12-25: loader 直接定 0.14.25, CI 51675393735 全绿] fabric-loader 0.19.2 跑 1.18.2: 2026 loader 跑 2022 游戏, 未证; 失败回退 per-version 覆盖旧 loader (0.14.x)
 - [已判决 2026-11-04, CI 41690712571] NeoForge 1.20.1 砍: moddev 以 net.neoforged:neoforge 坐标解析 47.1.82 找不到, 过渡版本实际在 net.neoforged:forge, 插件不认, 按次要档精神不救
 - [已判决 2026-11-04, CI 41702839086 + 本地 compile] 1.18.2 无 Component.literal (分界线=1.19, 1.19.2-fabric 全绿实证): fabric/forge 脚本 <1.19 块 replace 成 new net.minecraft.network.chat.TextComponent (commit 2eb40b4); withStyle(ChatFormatting) 1.18.2 存在 (本地 :1.18.2-fabric:compileJava 通过实证)
 - [网络事实 2026-11-04] 本地 forge 全死刑: NFRuntime (net.neoforged:neoform-runtime) 走 maven.neoforged.net, connection refused; forge 三节点构建全交 CI, 本地只验 fabric
@@ -120,6 +121,7 @@
 - [已判决 2026-12-25, CI 51661659615] forge 打包 pack.mcmeta 入 jar: 生成件经 processResources 进三节点正式 jar (开包实证); 真问题不在打包而在全工程缺生成逻辑, 见文末 pack.mcmeta 修复
 - 1.20.4-neoforge + 1.21.11 次要档: 单独失败不影响主版本交付
 - WatchService 防抖: v5 已处理 (500ms 合并窗口), 沿用
+- [已判决 2026-12-25] NeoForge 1.20.4 依赖下限 = 20.4.239: 167..237 的模块元数据没有 neoforge-moddev-bundle 变体 (镜像 .module 实查 237 缺 / 238 有; CI 51670378386 在 20.4.167 解析失败); 238 的模块元数据里 slf4j-api 只由 accesstransformers:10.0.1 传递进来 (要 2.0.9), 与 minecraft-dependencies:1.20.4 的 strictly 2.0.7 无解 (CI 51674390609); 239 起 modDevApiElements / modDevRuntimeElements 变体直接声明 slf4j-api strictly 2.0.9 (239..253 的模块元数据全查), CI 51675393735 全绿 - [已判决 2026-12-25] 1.21.1 / 1.21.11 的 NeoForge 下探 21.1.77 / 21.11.42, forge 三线下探 40.1.0 / 43.3.0 / 47.2.0: 仅 CI 编译实证 (51675393735), 未做游戏内冒烟; 属 "能低就低" 取值, 不是各线下限的考证
 
 ## 待 max 拍板 (非阻塞, 默认按注释执行)
 1. NeoForge 1.20.1: 默认 CI 试, 失败即砍
@@ -163,7 +165,7 @@
   - issue 现状: open, 放置 (max 2026-11-06 决策: 不同步 GitHub#40, 不跟进追问; cross-link 评论已使 #40 读者可点至 Codeberg#77 见维护者答案); 补文档与否随上游
 
 ## [2026-12-25 pack.mcmeta 修复: 正式 jar 缺文件, 已闭环 (提交 f3b251a)]
-- 症状: 游戏加载正式 jar 报 "未能加载有效的ResourcePackInfo"; 模板遗留源文件 src/main/resources/pack.mcmeta 被排掉, 全工程无任何生成逻辑 -> 11 个正式 jar 全缺 pack.mcmeta (1.2.0 发布件按同款逻辑推断同样缺失, 未直接开包验证)
+- 症状: 游戏加载正式 jar 报 "未能加载有效的ResourcePackInfo"; 模板遗留源文件 src/main/resources/pack.mcmeta 被排掉, 全工程无任何生成逻辑 -> 11 个正式 jar 全缺 pack.mcmeta (1.2.0 发布件: [2026-12-25 开包实证] GitHub Release 的 11 枚正式 jar 同样全缺, sources jar 各带 1 份)
 - 根因: Loader.kt 三 loader 的 excludedResources 都含 pack.mcmeta (排除规则由模板 7fcba22 随 Stonecutter 0.10-beta.1 升级引入, 模板也未补生成); 源文件本身也不可用 (description 的 ${mod_id} 无人展开, pack_format 硬编码 15 仅对 1.20.1 正确)
 - 决策 (max 拍板原话 "a2,b删"): pack_format 记 stonecutter.properties.toml 全局 [pack_format] 表 (版本 -> pack_format, 三 loader 共用); 删模板遗留源文件
 - 改动 (5 文件 +67/-19): Context.kt 加 packFormat (rawOrNull("pack_format") 按节点版本剥标签取值, 未登记版本报错并列出 keys) + packMetadata (JSON 美化); ModPlatformPlugin.kt 的 GenerateModManifestTask 泛化为 GenerateTextFileTask, 新增 generatePackMetadata 写 build/generated/modManifest/pack.mcmeta, processResources 与所有 Jar 任务依赖两个生成任务; Loader.kt 三处 excludedResources 去掉 pack.mcmeta
@@ -172,4 +174,15 @@
 - 约束 (今后新增 MC 版本节点): 必须在 [pack_format] 表登记 (取官方客户端 jar 内 version.json 的 pack_version), 否则构建报 "No pack_format entry"; 不得把 pack.mcmeta 加回 excludedResources (排除规则作用于整个 resources 源目录集, 会连生成件一并排掉)
 - 本地限制实况: maven.neoforged.net 本机连接超时, 本地跑 buildAndCollect 在 configuration cache 存档阶段因解析 net.neoforged:neoform-runtime 失败而整体终止 (致命, --continue 无效); 本地只显式构建 fabric 节点, forge/neoforge 一律 CI 验证
 - 顺带观察 (未处理): 源码 javadoc 报若干 @param/@return 缺失与注释缺失警告 (AsyncLogPipeline / AsyncPipelineConfig / ConfigIssues / ConfigWatcher / Constants / FilterConfig 等), 构建不受影响, 是否补注释待 max
-- 发布: 修复在 stonecutter 分支, 未发版; 已发布的 1.2.0 三平台件仍缺 pack.mcmeta, 是否出 1.2.1 由 max 决定
+- 发布: 修复在 stonecutter 分支, 未发版; 已发布的 1.2.0 三平台件仍缺 pack.mcmeta, 是否出 1.2.1 由 max 决定 → [2026-12-25] max 原话 "行,我睡觉去了,干完发1.2.1,三个平台直接上线,mr,cf,github"; 随依赖下探一并发 1.2.1, 见文末 v7 节
+
+## [2026-12-25 v7: 三 loader 依赖下探 + v1.2.1 发版]
+- max 原话: "现在的forge依赖版本是多少?给他降低一点" / "fabric和neoforge也低点吧,能低就低,也不用一直低到编译不过,就是低一点,不要那么严格" / "行,我睡觉去了,干完发1.2.1,三个平台直接上线,mr,cf,github"
+- 目标: 三个 loader 的编译依赖各降一档 (不强求极限下限), 把 pack.mcmeta 修复随 1.2.1 发到 GitHub Release / Modrinth / CurseForge
+- 取值 (1.2.0 -> 1.2.1): fabric-loader 0.19.2 -> 0.14.25; fabric-api 1.18.2 0.77.0 -> 0.46.4 / 1.19.2 0.77.0 -> 0.58.6 / 1.20.1 0.92.12 -> 0.83.0 / 1.21.1 0.116.7 -> 0.101.2 / 1.21.11 0.141.6 -> 0.135.1; forge 1.18.2 40.3.12 -> 40.1.0 / 1.19.2 43.5.2 -> 43.3.0 / 1.20.1 47.4.28 -> 47.2.0; neoforge 1.20.4 20.4.253 -> 20.4.239 / 1.21.1 21.1.213 -> 21.1.77 / 1.21.11 21.11.48 -> 21.11.42
+- 玩家可见效果: jar 清单里的最低前置版本同步下调 (CI 51675393735 产物开包: fabric.mod.json depends = fabricloader >=0.14.25, fabric-api >= 各线新值; mods.toml / neoforge.mods.toml 的 versionRange = [新值,)); 过滤逻辑与配置格式无改动
+- 实证链: fabric 5 节点本地构建通过 -> 137caa9 CI 51670378386 败 (1.20.4 = 20.4.167 缺 moddev bundle) -> d0a140f CI 51674390609 败 (20.4.238 slf4j 冲突) -> 27bff57 CI 51675393735 全绿 (4m26s, buildAndCollect 11 节点)
+- 数据源事实 (BMCLAPI 镜像 bmclapi2.bangbang93.com/maven, 带 UA 才给文件, 未缓存回 404): 20.4 线 POM 全有缓存 (167..253 全部依赖 accesstransformers 10.0.1 -> slf4j-api 2.0.9; 238 起 POM 才带 neoform 1.20.4-20240627.114801); .module 只有部分有缓存, 239..253 全查; minecraft-dependencies 1.20.4 的 POM 镜像无缓存
+- 记忆纠正: memory 011 旧记 "tag 必须 v+版本" 作废, 实况以 018 为准 (tag 无 v 前缀, 远端 1.1.0+1.20.1 / 1.1.1+1.20.1 / 1.2.0)
+- 发布: (发完后补)
+- 遗留: javadoc 警告 (AsyncLogPipeline / AsyncPipelineConfig / ConfigIssues / ConfigWatcher / Constants / FilterConfig 等 @param/@return 缺失) 未处理, 待 max

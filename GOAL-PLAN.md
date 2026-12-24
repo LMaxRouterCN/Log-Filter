@@ -117,7 +117,7 @@
 - [网络事实 2026-11-04] 本地 forge 全死刑: NFRuntime (net.neoforged:neoform-runtime) 走 maven.neoforged.net, connection refused; forge 三节点构建全交 CI, 本地只验 fabric
 - 1.19.2 事件类名: LoggedInEvent -> LoggingIn 改名期, 具体小版本归属未证, 编译期见真章, 失败则版本分叉
 - forge mods.toml 的 iconFile 未知字段容忍度: 未证, 实测验
-- forge 打包 pack.mcmeta 是否入 jar: 未证, 实测后决定是否补 excludedResources
+- [已判决 2026-12-25, CI 51661659615] forge 打包 pack.mcmeta 入 jar: 生成件经 processResources 进三节点正式 jar (开包实证); 真问题不在打包而在全工程缺生成逻辑, 见文末 pack.mcmeta 修复
 - 1.20.4-neoforge + 1.21.11 次要档: 单独失败不影响主版本交付
 - WatchService 防抖: v5 已处理 (500ms 合并窗口), 沿用
 
@@ -161,3 +161,15 @@
   - 交付: 草稿 drafts/issue-stonecutter-doc-gap.md (双语, 中文留档); 已双投递 2026-11-06 (max 授权只发英文版): GitHub rotgruengelb/stonecutter-mod-template#40 + Codeberg stonecutter/stonecutter#77, 两侧互 cross-link (Codeberg body 尾链 + GitHub #40 评论)
   - 上游答复 (2026-11-06, KikuGie, Codeberg#77 评论): active 版本条件状态不正确时, 设计意图 = 先跑 Gradle Reset active project 任务; files.disable 与星注释壳两条解法均确认正确 (本项目在用的 files.disable 路线获上游背书)
   - issue 现状: open, 放置 (max 2026-11-06 决策: 不同步 GitHub#40, 不跟进追问; cross-link 评论已使 #40 读者可点至 Codeberg#77 见维护者答案); 补文档与否随上游
+
+## [2026-12-25 pack.mcmeta 修复: 正式 jar 缺文件, 已闭环 (提交 f3b251a)]
+- 症状: 游戏加载正式 jar 报 "未能加载有效的ResourcePackInfo"; 模板遗留源文件 src/main/resources/pack.mcmeta 被排掉, 全工程无任何生成逻辑 -> 11 个正式 jar 全缺 pack.mcmeta (1.2.0 发布件按同款逻辑推断同样缺失, 未直接开包验证)
+- 根因: Loader.kt 三 loader 的 excludedResources 都含 pack.mcmeta (排除规则由模板 7fcba22 随 Stonecutter 0.10-beta.1 升级引入, 模板也未补生成); 源文件本身也不可用 (description 的 ${mod_id} 无人展开, pack_format 硬编码 15 仅对 1.20.1 正确)
+- 决策 (max 拍板原话 "a2,b删"): pack_format 记 stonecutter.properties.toml 全局 [pack_format] 表 (版本 -> pack_format, 三 loader 共用); 删模板遗留源文件
+- 改动 (5 文件 +67/-19): Context.kt 加 packFormat (rawOrNull("pack_format") 按节点版本剥标签取值, 未登记版本报错并列出 keys) + packMetadata (JSON 美化); ModPlatformPlugin.kt 的 GenerateModManifestTask 泛化为 GenerateTextFileTask, 新增 generatePackMetadata 写 build/generated/modManifest/pack.mcmeta, processResources 与所有 Jar 任务依赖两个生成任务; Loader.kt 三处 excludedResources 去掉 pack.mcmeta
+- 机制依据: Stonecutter 结构化属性按标签 (loader, 版本) 剥段取值, 全局表里的版本键在对应节点直接命中; 查询须在 tags() 之后
+- 验证: 11 节点 generatePackMetadata 产出的 pack_format 全对; fabric 5 节点本地 build 51s, remapJar 产物开包实证; CI 51661659615 (f3b251a, Build Project 7m41s) 全绿, 产物 11 枚正式 jar 开包: pack.mcmeta 各 1 份, pack_format = 1.18.2:8 / 1.19.2:9 / 1.20.1:15 / 1.20.4:22 / 1.21.1:34 / 1.21.11:75 (fabric 5 + forge 3 + neoforge 3, loader 清单与顶层目录完好)
+- 约束 (今后新增 MC 版本节点): 必须在 [pack_format] 表登记 (取官方客户端 jar 内 version.json 的 pack_version), 否则构建报 "No pack_format entry"; 不得把 pack.mcmeta 加回 excludedResources (排除规则作用于整个 resources 源目录集, 会连生成件一并排掉)
+- 本地限制实况: maven.neoforged.net 本机连接超时, 本地跑 buildAndCollect 在 configuration cache 存档阶段因解析 net.neoforged:neoform-runtime 失败而整体终止 (致命, --continue 无效); 本地只显式构建 fabric 节点, forge/neoforge 一律 CI 验证
+- 顺带观察 (未处理): 源码 javadoc 报若干 @param/@return 缺失与注释缺失警告 (AsyncLogPipeline / AsyncPipelineConfig / ConfigIssues / ConfigWatcher / Constants / FilterConfig 等), 构建不受影响, 是否补注释待 max
+- 发布: 修复在 stonecutter 分支, 未发版; 已发布的 1.2.0 三平台件仍缺 pack.mcmeta, 是否出 1.2.1 由 max 决定

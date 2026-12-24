@@ -118,8 +118,9 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 	}
 
 	private fun Project.registerGenerateManifestTask(ctx: Context) {
-		val manifestOutputDir = layout.buildDirectory.dir("generated/modManifest")
-		abstract class GenerateModManifestTask : DefaultTask() {
+		// [2026-12-25 pack.mcmeta 修复] 单文件文本生成任务: loader 清单 (fabric.mod.json / mods.toml / neoforge.mods.toml)
+		// 与 pack.mcmeta 共用同一实现, 仅内容与输出路径不同; 原类名 GenerateModManifestTask 泛化为 GenerateTextFileTask
+		abstract class GenerateTextFileTask : DefaultTask() {
 			@get:Input
 			abstract val content: Property<String>
 
@@ -133,13 +134,21 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 				file.writeText(content.get())
 			}
 		}
-		val generateTask = tasks.register<GenerateModManifestTask>("generateModManifest") {
+		// 目录名沿用 modManifest (历史命名): 生成目录已挂为 main resources 源目录, 产物经 processResources 进 jar
+		val manifestOutputDir = layout.buildDirectory.dir("generated/modManifest")
+		val generateManifestTask = tasks.register<GenerateTextFileTask>("generateModManifest") {
 			content.set(ctx.loader.generateManifest(ctx))
 			outputFile.set(layout.buildDirectory.file("generated/modManifest/${ctx.loader.modManifestPath}"))
 		}
+		// [2026-12-25 pack.mcmeta 修复] pack.mcmeta 按本节点 pack_format 生成 (取值见 Context.packFormat);
+		// 不得在 Loader.excludedResources 里排除 pack.mcmeta: 排除规则会把这份生成件一并排掉
+		val generatePackMetadataTask = tasks.register<GenerateTextFileTask>("generatePackMetadata") {
+			content.set(ctx.packMetadata)
+			outputFile.set(layout.buildDirectory.file("generated/modManifest/pack.mcmeta"))
+		}
 
 		the<JavaPluginExtension>().sourceSets.named("main") { resources.srcDir(manifestOutputDir) }
-		tasks.named<ProcessResources>("processResources") { dependsOn(generateTask) }
+		tasks.named<ProcessResources>("processResources") { dependsOn(generateManifestTask, generatePackMetadataTask) }
 	}
 
 	private fun Project.configureProcessResources(ctx: Context) {
@@ -156,10 +165,11 @@ abstract class ModPlatformPlugin @Inject constructor() : Plugin<Project> {
 	}
 
 	private fun Project.configureJarTask(ctx: Context) {
-		val generateTask = tasks.named("generateModManifest")
+		// [2026-12-25 pack.mcmeta 修复] jar 同时依赖两个生成任务 (loader 清单 + pack.mcmeta)
+		val generateTasks = listOf(tasks.named("generateModManifest"), tasks.named("generatePackMetadata"))
 		tasks.withType<Jar>().configureEach {
 			archiveBaseName.set(ctx.modId)
-			dependsOn(generateTask)
+			dependsOn(generateTasks)
 			// [LogFilter v6] MixinConfigs jar 强写已删: 本项目无 mixin; Loader.Forge.mixinConfigAttribute 联动移除 (见 Loader.kt)
 		}
 	}

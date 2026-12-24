@@ -1,5 +1,5 @@
-# LogFilter 全局元数据 + 版本特化依赖表 (build-logic 在构建期读取, 生成 fabric.mod.json / neoforge.mods.toml)
-# Global mod metadata + per-version dependency tables, consumed by build-logic at build time.
+# LogFilter 全局元数据 + 资源包格式号表 + 版本特化依赖表 (build-logic 在构建期读取, 生成 loader 清单与 pack.mcmeta)
+# Global mod metadata + resource pack format table + per-version dependency tables, consumed by build-logic at build time.
 [mod]
 id = "logfilter"
 name = "Log Filter"
@@ -35,6 +35,17 @@ dev_jvm_args = [
 	"-XX:+UseStringDeduplication",
 	"-Dfile.encoding=UTF-8"
 ]
+
+# 资源包格式号表: MC 版本 -> pack.mcmeta 的 pack_format. 键 = 版本号, Stonecutter 按节点当前版本自动选中对应条目 (三 loader 共用)
+# 新增 MC 版本节点时必须在此登记, 否则构建报 "No pack_format entry". 取自官方客户端 jar 内 version.json 的 pack_version (2026-12-25 实查)
+# Resource pack format table (MC version -> pack.mcmeta pack_format); Stonecutter resolves the entry matching the node's version. Register new MC versions here.
+[pack_format]
+"1.18.2" = 8
+"1.19.2" = 9
+"1.20.1" = 15
+"1.20.4" = 22
+"1.21.1" = 34
+"1.21.11" = 75
 
 [fabric]
 deps.fabric-loader = "0.19.2"

@@ -1,4 +1,8 @@
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import me.modmuss50.mpp.platforms.modrinth.ModrinthEnvironment
 import org.gradle.api.JavaVersion
 import org.gradle.api.Project
@@ -32,6 +36,35 @@ class Context(
 	val inceptionYear: String by lazy { optional("mod.inception_year") }
 	// [LogFilter 迁移] 图标路径可配置: fabric.mod.json 的 icon 与 neoforge.mods.toml 的 logoFile/iconFile 共用
 	val icon: String by lazy { optional("mod.icon", "assets/icon.png") }
+
+	// [2026-12-25 pack.mcmeta 修复] 资源包格式号: 读全局 [pack_format] 表 (stonecutter.properties.toml) 里以本节点 MC 版本为键的那一条
+	// [长期记忆: 023] Stonecutter 机制 (探针实证): 属性被拍平成 "pack_format:1.18.2" 这类冒号分隔的键, 查找时按标签 (loader, 版本) 剥段,
+	// 所以在 1.18.2 节点上 rawOrNull("pack_format") 直接返回该版本的原始值, 三 loader 共用一条, 无需取整表再手动按版本号索引
+	// [长期记忆: 013] 正式 jar 缺 pack.mcmeta 的根因与修复背景
+	val packFormat: Int by lazy {
+		val element = project.sc.properties.rawOrNull("pack_format")
+			?: error("Missing '[pack_format]' table in stonecutter.properties.toml")
+		// 本节点版本没登记时剥标签落空, Stonecutter 退回整表 (SCMap), 借此把已登记版本列进报错
+		element.asMapOrNull()?.let {
+			error("No pack_format entry for Minecraft $currentMcVersion in stonecutter.properties.toml '[pack_format]' table; registered versions: ${it.keys}")
+		}
+		element.asPrimitiveOrNull()?.toIntOrNull()
+			?: error("Invalid pack_format for Minecraft $currentMcVersion in stonecutter.properties.toml: $element (expected an integer)")
+	}
+
+	// [2026-12-25 pack.mcmeta 修复] pack.mcmeta 正文, 由 ModPlatformPlugin 的 generatePackMetadata 任务写盘:
+	// 替代模板遗留的源文件 (其 description 的 ${mod_id} 无人展开, pack_format 硬编码 15 仅对 1.20.1 正确)
+	val packMetadata: String by lazy {
+		JSON.encodeToString(
+			JsonObject.serializer(),
+			buildJsonObject {
+				putJsonObject("pack") {
+					put("pack_format", packFormat)
+					put("description", "$modName resources")
+				}
+			}
+		)
+	}
 
 	val environment: ModrinthEnvironment by lazy {
 		val env = require("mod.environment")

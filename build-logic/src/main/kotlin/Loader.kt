@@ -20,8 +20,10 @@ sealed class Loader(val id: String) {
 		override val isFabricLike = true
 		override val modManifestPath = "fabric.mod.json"
 		// [LogFilter 迁移] 无 AT: 砍 "aw/*.cfg" 死排除规则
+		// [2026-12-25 pack.mcmeta 修复] "pack.mcmeta" 移出排除表: 改由 ModPlatformPlugin 的 generatePackMetadata 按节点生成
+		// (排除规则作用于整个 resources 源目录集, 留着会连生成件一起排掉, 正式 jar 就缺 pack.mcmeta; 模板遗留源文件已删)
 		override val excludedResources = listOf(
-			"META-INF/mods.toml", "META-INF/neoforge.mods.toml", ".cache", "pack.mcmeta"
+			"META-INF/mods.toml", "META-INF/neoforge.mods.toml", ".cache"
 		)
 
 		override fun generateManifest(ctx: Context): String {
@@ -124,7 +126,7 @@ sealed class Loader(val id: String) {
 
 	object NeoForge : ForgeLike("neoforge") {
 		override val modManifestPath = "META-INF/neoforge.mods.toml"
-		override val excludedResources = (super.excludedResources + "META-INF/mods.toml") + "pack.mcmeta"
+		override val excludedResources = super.excludedResources + "META-INF/mods.toml"
 	}
 
 	object Forge : ForgeLike("forge") {
@@ -132,7 +134,7 @@ sealed class Loader(val id: String) {
 	// [LogFilter v6] 无 mixin: mixinConfigAttribute 已删 (ModPlatformPlugin 的 MixinConfigs jar 强写联动删除);
 	// loaderVersion 维持 ForgeManifest 默认 "[2,)" 不参数化: 模板 1.19.2-forge 实证可用, 且 [2,) 区间涵盖
 	// Forge 40.x/43.x/47.x 与 NeoForge 20.4+/21.x 全部 javafml 版本 (版本数学 + 模板实证, 2026-11-04 查模板 Loader.kt)
-	override val excludedResources = super.excludedResources + "META-INF/neoforge.mods.toml" + "pack.mcmeta"
+		override val excludedResources = super.excludedResources + "META-INF/neoforge.mods.toml"
 	}
 
 	companion object {
